@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# Airflow
+airflow.db
+airflow.cfg
+logs/
+*.log
+
+# DVC
+.dvc/cache
+.dvc/tmp
+
+# Data files (tracked by DVC)
+*.csv
+!*.csv.dvc
+
+# Docker
+.dockerignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
