@@ -17,7 +17,7 @@ services:
       retries: 5
 
   airflow-init:
-    image: apache/airflow:2.8.1
+    build: .
     depends_on:
       postgres:
         condition: service_healthy
@@ -31,7 +31,7 @@ services:
     command: version
 
   airflow-webserver:
-    image: apache/airflow:2.8.1
+    build: .
     depends_on:
       airflow-init:
         condition: service_completed_successfully
@@ -43,15 +43,20 @@ services:
       POSTGRES_DB: airflow
       POSTGRES_USER: airflow
       POSTGRES_PASSWORD: airflow
+      GIT_AUTHOR_NAME: "Airflow"
+      GIT_AUTHOR_EMAIL: "airflow@example.com"
+      GIT_COMMITTER_NAME: "Airflow"
+      GIT_COMMITTER_EMAIL: "airflow@example.com"
     ports:
       - "8080:8080"
     volumes:
       - ./dags:/opt/airflow/dags
       - ./data:/usr/local/airflow/data
+      - airflow-logs:/opt/airflow/logs
     command: webserver
 
   airflow-scheduler:
-    image: apache/airflow:2.8.1
+    build: .
     depends_on:
       airflow-init:
         condition: service_completed_successfully
@@ -63,10 +68,16 @@ services:
       POSTGRES_DB: airflow
       POSTGRES_USER: airflow
       POSTGRES_PASSWORD: airflow
+      GIT_AUTHOR_NAME: "Airflow"
+      GIT_AUTHOR_EMAIL: "airflow@example.com"
+      GIT_COMMITTER_NAME: "Airflow"
+      GIT_COMMITTER_EMAIL: "airflow@example.com"
     volumes:
       - ./dags:/opt/airflow/dags
       - ./data:/usr/local/airflow/data
+      - airflow-logs:/opt/airflow/logs
     command: scheduler
 
 volumes:
   postgres-db-volume:
+  airflow-logs:

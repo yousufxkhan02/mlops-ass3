@@ -1,14 +1,17 @@
-FROM quay.io/astronomer/astro-runtime:12.1.1
+FROM apache/airflow:2.8.1
+
+USER root
 
 # Install system dependencies
-USER root
-RUN apt-get update && apt-get install -y \
-    git \
-    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && \
+    apt-get install -y git && \
+    rm -rf /var/lib/apt/lists/*
 
-# Switch back to astro user
-USER astro
+USER airflow
 
-# Install Python dependencies
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Install Python dependencies including DVC
+RUN pip install --no-cache-dir \
+    dvc==3.30.1 \
+    pandas==2.0.3 \
+    psycopg2-binary==2.9.9 \
+    requests==2.31.0

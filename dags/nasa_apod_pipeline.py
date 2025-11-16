@@ -151,7 +151,27 @@ load_task = PythonOperator(
 # Step 4: Version data with DVC
 dvc_add_task = BashOperator(
     task_id='dvc_add',
-    bash_command='cd /usr/local/airflow/data && dvc add apod_data.csv',
+    bash_command='''
+    cd /usr/local/airflow/data && \
+    
+    # Initialize git if not exists
+    if [ ! -d ".git" ]; then
+        git init
+        git config user.email "airflow@example.com"
+        git config user.name "Airflow"
+    fi
+    
+    # Initialize DVC if not exists
+    if [ ! -d ".dvc" ]; then
+        dvc init
+        git add .dvc .dvcignore
+        git commit -m "Initialize DVC" || true
+    fi
+    
+    # Add file to DVC
+    dvc add apod_data.csv && \
+    echo "DVC add successful" || echo "DVC add failed or no changes"
+    ''',
     dag=dag,
 )
 
@@ -165,6 +185,5 @@ git_commit_task = BashOperator(
     ''',
     dag=dag,
 )
-
 # Define task dependencies
 extract_task >> transform_task >> load_task >> dvc_add_task >> git_commit_task
